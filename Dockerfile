@@ -16,7 +16,9 @@ RUN pnpm build
 FROM node:24-slim AS jalan
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
-RUN useradd --system --uid 1001 aplikasi
+# curl dipakai pemeriksaan kesehatan Coolify; image slim tidak membawanya.
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 1001 aplikasi
 COPY --from=bangun --chown=aplikasi /app/.next/standalone ./
 COPY --from=bangun --chown=aplikasi /app/.next/static ./.next/static
 COPY --from=bangun --chown=aplikasi /app/public ./public
