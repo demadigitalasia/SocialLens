@@ -16,10 +16,17 @@ export function Status({ st }: { st: number }) {
   );
 }
 
-export function Kartu({ c = "", judul, catatan, children }: { c?: string; judul: ReactNode; catatan?: ReactNode; children: ReactNode }) {
+export function Kartu({ c = "", judul, catatan, aksi, children }: { c?: string; judul: ReactNode; catatan?: ReactNode; aksi?: [string, string]; children: ReactNode }) {
   return (
     <section className={`c ${c}`}>
-      <h3>{judul}</h3>
+      {aksi ? (
+        <div className="ck">
+          <h3>{judul}</h3>
+          <Link href={aksi[1]} className="ca">{aksi[0]} <span aria-hidden="true">→</span></Link>
+        </div>
+      ) : (
+        <h3>{judul}</h3>
+      )}
       <p className="no">{catatan}</p>
       {children}
     </section>
@@ -81,14 +88,29 @@ export function Legenda() {
   );
 }
 
-export function Tabel({ kepala, children, kelas = "w" }: { kepala: (string | { nu: ReactNode })[]; children: ReactNode; kelas?: string }) {
+const TERTIB: Record<string, string> = { "Belum ditinjau": "b", "Sedang ditinjau": "s", Selesai: "y", "Tidak ada akun": "n" };
+
+/** Status penertiban sebagai label berwarna. Status lain ditampilkan netral. */
+export function PilTertib({ st }: { st: string }) {
+  return <span className="pt" data-s={TERTIB[st] ?? "n"}><i aria-hidden="true" />{st}</span>;
+}
+
+type Kolom = ReactNode | { nu: ReactNode };
+const kolomAngka = (x: Kolom): x is { nu: ReactNode } => typeof x === "object" && x !== null && "nu" in x;
+
+/** Nama platform dengan titik warnanya. */
+export function Plat({ p, P }: { p: string; P: string[] }) {
+  return <span className="pf" style={{ "--x": warna(P, p) } as Gaya}><i aria-hidden="true" />{p}</span>;
+}
+
+export function Tabel({ kepala, children, kelas = "w" }: { kepala: Kolom[]; children: ReactNode; kelas?: string }) {
   return (
     <div className="sc" tabIndex={0}>
       <table className={kelas}>
         <thead>
           <tr>
             {kepala.map((x, i) =>
-              typeof x === "string" ? <th key={i}>{x}</th> : <th key={i} className="nu">{x.nu}</th>,
+              kolomAngka(x) ? <th key={i} className="nu">{x.nu}</th> : <th key={i}>{x}</th>,
             )}
           </tr>
         </thead>
@@ -113,10 +135,12 @@ export function PetaPanas({ kepala, baris, warnaVar }: { kepala: string[]; baris
               {v.map((n, i) => (
                 <td
                   key={i}
-                  style={{ background: n ? `color-mix(in srgb,var(${warnaVar}) ${Math.round(10 + (45 * n) / mx)}%,var(--s))` : "var(--bg)" }}
+                  data-nol={!n || undefined}
+                  data-gelap={n / mx > 0.55 || undefined}
+                  style={{ "--x": `var(${warnaVar})`, "--w": `${Math.round(10 + (90 * n) / mx)}%` } as Gaya}
                   data-tip={`${l}, ${kepala[i]}: ${nf(n)}`}
                 >
-                  {n ? nf(n) : <span className="mu">0</span>}
+                  {n ? nf(n) : <span aria-label="0">·</span>}
                 </td>
               ))}
             </tr>

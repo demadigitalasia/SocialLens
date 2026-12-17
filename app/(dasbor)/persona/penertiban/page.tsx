@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Kartu, Kpi, Tabel } from "@/components/grafik/dasar";
+import { Kartu, Kpi, PilTertib, Tabel } from "@/components/grafik/dasar";
 import { Kepala } from "@/components/kepala";
 import { penggunaSaatIni } from "@/lib/auth/sesi";
 import { ambilData } from "@/lib/data";
@@ -25,7 +25,7 @@ export default async function Penertiban() {
               return (
                 <tr key={r.u}>
                   <th><Link href={`/persona/unit/${r.u}`}>{r.u}</Link></th>
-                  <td>{t.st}</td><td className="nu">{nf(n)}</td><td className="nu">{nf(t.n)}</td>
+                  <td><PilTertib st={t.st} /></td><td className="nu">{nf(n)}</td><td className="nu">{nf(t.n)}</td>
                   <td style={{ width: "26%" }}>
                     <div className="r" style={{ display: "block", padding: "4px 0" }} data-tip={`${r.u}: ${t.n} dari ${n} ditutup`}>
                       <i>{t.n ? <u style={{ width: `${Math.min(100, (t.n / n) * 100)}%` }} /> : null}</i>

@@ -44,8 +44,8 @@ export default async function Input({ searchParams }: { searchParams: Promise<{ 
                 {daftar.map((r) => (
                   <tr key={r.id}>
                     <th>{r.nama || r.email}</th><td>{r.unit}</td><td>{r.platform}</td><td>{r.klaster === "official" ? "Official" : "Persona"}</td><td>{r.sumber === "manual" ? "Form" : r.sumber === "pencarian" ? "Pencarian" : "Google Sheets"}</td>
-                    <td><Link href={`/admin/input?ubah=${r.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>Ubah</Link>
-                      {r.klaster === "official" ? <> · <Link href={`/admin/input/metrik/${r.id}`}>Metrik</Link></> : null}
+                    <td className="ak"><Link href={`/admin/input?ubah=${r.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>Ubah</Link>
+                      {r.klaster === "official" ? <Link href={`/admin/input/metrik/${r.id}`}>Metrik</Link> : null}
                       <TombolYakin aksi={hapusAkun} id={r.id} label="Hapus" tanya={`Hapus akun ${r.nama || r.email} (${r.unit}, ${r.platform})? Admin bisa memulihkannya di Riwayat.`} />
                     </td>
                   </tr>

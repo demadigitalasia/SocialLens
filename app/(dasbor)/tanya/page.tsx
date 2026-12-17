@@ -14,8 +14,16 @@ export default async function Tanya() {
     <>
       <Kepala judul="Tanya data" sub="Tanyakan apa saja tentang data di dashboard ini. Angka dihitung sistem; AI merangkai jawabannya." />
       <div className="g">
-        <Kartu judul="Percakapan">
+        <Kartu c="c8 tny" judul="Percakapan">
           <Percakapan siapa={u.email} aktif={aktif} contoh={["Ringkas kondisi akun Official", "Unit mana yang paling banyak akun Official berhenti?", "Akun Official mana dengan pengikut terbanyak?", "Berapa akun Persona yang perlu dikonfirmasi per unit?"]} />
+        </Kartu>
+        <Kartu c="c4" judul="Cara kerjanya">
+          <p className="ai-st" data-aktif={aktif || undefined}><i aria-hidden="true" />{aktif ? "AI aktif" : "AI belum aktif"}</p>
+          <ol>
+            <li><b>AI memilih perhitungan</b>Pertanyaan Anda diterjemahkan menjadi perhitungan yang sudah disiapkan.</li>
+            <li><b>Sistem menghitung angkanya</b>Angka diambil dari database dasbor ini, bukan dikarang AI.</li>
+            <li><b>Data pribadi tidak dikirim</b>Email, PIC, dan nama akun Persona tidak pernah dikirim ke DeepSeek.</li>
+          </ol>
         </Kartu>
       </div>
     </>

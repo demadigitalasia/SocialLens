@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Kartu, Kpi, Status, Tabel } from "@/components/grafik/dasar";
+import { Kartu, Kpi, Plat, Status, Tabel } from "@/components/grafik/dasar";
 import { Kepala } from "@/components/kepala";
 import { ambilData } from "@/lib/data";
 import { nf, pc, v0 } from "@/lib/format";
@@ -8,7 +8,7 @@ import { pengikut } from "@/lib/hitung/akun";
 export const metadata = { title: "Konfirmasi akun Official | SocialLens" };
 
 export default async function Konfirmasi() {
-  const { A, kf } = await ambilData();
+  const { A, P, kf } = await ambilData();
   const a = [...kf].sort((x, y) => (y.fol || 0) - (x.fol || 0));
   return (
     <>
@@ -23,7 +23,7 @@ export default async function Konfirmasi() {
             {a.map((r) => (
               <tr key={r.id}>
                 <th><Link href={`/official/profil/${r.id}`}>{r.h}</Link></th>
-                <td>{r.p}</td><td>{r.u}</td><td className="nu">{v0(r.fol)}</td><td><Status st={r.st} /></td><td>{r.w.split(";")[0]}</td>
+                <td><Plat p={r.p} P={P} /></td><td>{r.u}</td><td className="nu">{v0(r.fol)}</td><td><Status st={r.st} /></td><td>{r.w.split(";")[0]}</td>
               </tr>
             ))}
           </Tabel>

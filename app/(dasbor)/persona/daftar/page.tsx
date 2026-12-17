@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Kepala } from "@/components/kepala";
 import { Saringan } from "@/components/saringan";
-import { Tabel } from "@/components/grafik/dasar";
+import { Plat, Tabel } from "@/components/grafik/dasar";
 import { ambilData } from "@/lib/data";
 import { ada, nf } from "@/lib/format";
 import { tautan } from "@/lib/hitung/akun";
@@ -60,7 +60,7 @@ export default async function DaftarPersona({ searchParams }: { searchParams: Pr
           kelas="pw"
           kepala={kolom.map(([k, t, z]) => {
             const b = <Link key={k} href={kueri({ s: k, d: String(F.s === k ? -F.d : 1) })} scroll={false} style={{ color: "inherit", textDecoration: "none" }}>{t}{F.s === k ? (F.d > 0 ? " ↑" : " ↓") : ""}</Link>;
-            return z ? { nu: b } : (b as unknown as string);
+            return z ? { nu: b } : b;
           })}
         >
           {a.map((r, i) => {
@@ -70,7 +70,7 @@ export default async function DaftarPersona({ searchParams }: { searchParams: Pr
             return (
               <tr key={i}>
                 <td>{r.h ? lk ? <a href={lk} target="_blank" rel="noopener noreferrer">{r.h}</a> : r.h : <span className="mu">Tanpa nama akun</span>}</td>
-                <td>{r.p}</td>
+                <td><Plat p={r.p} P={P} /></td>
                 <td>{r.u}{r.s ? <><br /><span className="mu">{r.s}</span></> : null}</td>
                 {adaM ? <>{n("f")}{n("g")}{n("n")}<td>{dash}</td></> : null}
                 <td>{r.e || dash}</td>

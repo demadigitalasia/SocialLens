@@ -34,7 +34,7 @@ export default async function Instansi({ searchParams }: { searchParams: Promise
                 <td>{r.unit}{r.bagian ? <><br /><small className="mu">{r.bagian}</small></> : null}</td>
                 <td>{r.platform}</td><td className="nu">{r.jumlah}</td><td>{r.alasan}</td>
                 {bolehUbah ? (
-                  <td>
+                  <td className="ak">
                     <Link href={`/persona/instansi?ubah=${r.id}`}>Ubah</Link>
                     <TombolYakin aksi={hapusInstansi} id={r.id} label="Hapus" tanya={`Hapus ${r.akun} (${r.unit}) dari daftar?`} />
                   </td>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Kepala } from "@/components/kepala";
 import { Saringan } from "@/components/saringan";
-import { Status, Tabel } from "@/components/grafik/dasar";
+import { Plat, Status, Tabel } from "@/components/grafik/dasar";
 import { ambilData } from "@/lib/data";
 import { tgl, v0 } from "@/lib/format";
 import { STATUS } from "@/lib/hitung/akun";
@@ -40,18 +40,18 @@ export default async function ListOfficial({ searchParams }: { searchParams: Pro
           <Tabel
             kepala={KOLOM_OFFICIAL.map(([k, t, n]) => {
               const b = <Link href={href(k)} key={k} scroll={false} style={{ color: "inherit", textDecoration: "none" }}>{t}{F.s === k ? (F.d > 0 ? " ↑" : " ↓") : ""}</Link>;
-              return n ? { nu: b } : (b as unknown as string);
+              return n ? { nu: b } : b;
             })}
           >
             {v.map((r) => (
               <tr key={r.id}>
-                <th><Link href={`/official/profil/${r.id}`}>{r.h}</Link>{r.v ? <><br /><small className="mu">Perlu konfirmasi</small></> : null}</th>
-                <td>{r.p}</td>
+                <th><Link href={`/official/profil/${r.id}`}>{r.h}</Link>{r.v ? <small className="pk">Perlu konfirmasi</small> : null}</th>
+                <td><Plat p={r.p} P={P} /></td>
                 <td>{r.u}{r.s ? <><br /><small className="mu">{r.s}</small></> : null}</td>
                 <td><Status st={r.st} /></td>
                 <td className="st">{r.last ? tgl(r.last) : ""}</td>
                 <td className="nu">{v0(r.n)}</td><td className="nu">{v0(r.fol)}</td><td className="nu">{v0(r.int)}</td>
-                <td>{r.c}</td><td>{r.e ? "Tercatat" : ""}</td><td>{r.todo}</td>
+                <td>{r.c}</td><td>{r.e ? "Tercatat" : ""}</td><td className="tl">{r.todo}</td>
               </tr>
             ))}
           </Tabel>

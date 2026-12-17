@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Donat, Kartu, Kolom, Kpi, Legenda, Lolipop, Peta, PetaPanas, Sebar, Tabel, Tumpuk, Ukur, warna } from "@/components/grafik/dasar";
+import { Donat, Kartu, Kolom, Kpi, Legenda, Lolipop, Peta, Sebar, Tabel, Tumpuk, Ukur, warna } from "@/components/grafik/dasar";
+import { PetaWaktu } from "@/components/grafik/waktu";
 import { Kepala } from "@/components/kepala";
 import { Saringan } from "@/components/saringan";
 import { ambilData } from "@/lib/data";
@@ -40,6 +41,7 @@ export default async function Analisis({ searchParams }: { searchParams: Promise
   const tm = fu.filter((x) => x[1]).length > 1;
   const sb = ps.map((p) => [p, a.filter((r) => r.p === p && (r.fol ?? 0) > 0 && ada(r.int))] as [string, Akun[]]).filter((x) => x[1].length);
   const tahanBerhenti = a.filter((r) => r.st === 2);
+  const ct = W.flatMap((p) => (CT[p] ?? []).map(([x, y]) => [p, x, y] as const));
 
   const grup = (q: string[], ky: "u" | "p") => (
     <Tabel kepala={[ky === "u" ? "Unit" : "Platform", "Status", { nu: "Akun" }, { nu: "Aktif" }, { nu: "Pengikut" }]} kelas="">
@@ -101,21 +103,26 @@ export default async function Analisis({ searchParams }: { searchParams: Promise
               <div className="sm">{sb.map(([p, q]) => <Sebar key={p} p={p} a={q} P={P} />)}</div>
             </Kartu>
           ) : null}
-          {tm ? <Kartu c="c5" judul="Pengikut per unit" catatan="Luas kotak sebanding dengan jumlah pengikut."><Peta a={fu} /></Kartu> : null}
-          {us.length < 2 ? null : <Kartu c={tm ? "c7" : ""} judul="Status per unit" catatan="Klik nama unit untuk membuka daftarnya."><Legenda />{grup(us, "u")}</Kartu>}
+          {tm ? <Kartu judul="Pengikut per unit" catatan="Luas kotak sebanding dengan jumlah pengikut. Klik untuk melihat akunnya."><Peta a={fu} /></Kartu> : null}
+          {us.length < 2 ? null : <Kartu judul="Status per unit" catatan="Klik nama unit untuk membuka daftarnya."><Legenda />{grup(us, "u")}</Kartu>}
           {wk.length ? (
-            <>
-              <Kartu c="c8" judul="Waktu unggah" catatan={`Jumlah posting menurut hari dan jam, dari sampel ${wk.join(", ")}. Saringan unit tidak berlaku di sini.`}>
-                <PetaPanas kepala={JW} baris={HW.map((h, i) => [h, JW.map((_, j) => sum(wk, (p) => D.waktu[p][i][j]))])} warnaVar="--b" />
-              </Kartu>
-              <Kartu c="c4" judul="Hari unggah" catatan="Dari sampel yang sama.">
-                <Kolom a={HW.map((h, i) => [h.slice(0, 3), sum(wk, (p) => sum(D.waktu[p][i], (x) => x))])} sat="posting" w="var(--b)" />
-              </Kartu>
-            </>
+            <Kartu c={ct.length ? "c7" : ""} judul="Waktu unggah" catatan={`Posting menurut hari dan jam, dari sampel ${wk.join(", ")}. Saringan unit tidak berlaku di sini.`}>
+              <PetaWaktu hari={HW} jam={JW} v={HW.map((_, i) => JW.map((_, j) => sum(wk, (p) => D.waktu[p][i][j])))} />
+            </Kartu>
           ) : null}
-          <Kartu judul="Catatan isi" catatan="Dari sampel posting yang diperiksa 16 Desember 2026. Saringan unit tidak berlaku di sini.">
-            <ol>{W.flatMap((p) => (CT[p] ?? []).map(([x, y]) => <li key={p + x}><b>{p}: {x}</b>{y}</li>))}</ol>
-          </Kartu>
+          {ct.length ? (
+            <Kartu c={wk.length ? "c5" : ""} judul="Catatan isi" catatan="Dari sampel posting yang diperiksa 16 Desember 2026. Saringan unit tidak berlaku di sini.">
+              <ul className="ci">
+                {ct.map(([p, x, y]) => (
+                  <li key={p + x} style={{ ["--x" as string]: warna(P, p) }}>
+                    <small>{p}</small>
+                    <b>{x}</b>
+                    <span>{y}</span>
+                  </li>
+                ))}
+              </ul>
+            </Kartu>
+          ) : null}
         </div>
       ) : (
         <section className="c">Tidak ada akun Official untuk pilihan ini.</section>

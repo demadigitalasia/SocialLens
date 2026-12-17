@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Area, Donat, Kartu, Kolom, Legenda, Lolipop, Peta, Tabel, Tumpuk, Ukur, warna } from "@/components/grafik/dasar";
+import { Donat, Kartu, PilTertib, Kolom, Legenda, Lolipop, Peta, Tabel, Tumpuk, Ukur, warna } from "@/components/grafik/dasar";
 import { Kepala } from "@/components/kepala";
+import { PetaWaktu } from "@/components/grafik/waktu";
 import { ambilData } from "@/lib/data";
 import { nf, pc, sum, tgl } from "@/lib/format";
-import { aktif, pengikut } from "@/lib/hitung/akun";
+import { STATUS, aktif, pengikut } from "@/lib/hitung/akun";
 
 export const metadata = { title: "Beranda | SocialLens" };
 
@@ -14,8 +15,6 @@ const BT: [string, number, number][] = [["≤ 7 hari", 0, 7], ["8–30 hari", 8,
 export default async function Beranda() {
   const { D, A, U, P, NT, NN, tertib, tutup, nb, kf } = await ambilData();
   const os = pengikut(A);
-  const big = A.filter((r) => r.st === 2 && (r.fol ?? 0) >= 1000);
-  void big;
   const bl = A.filter((r) => r.balai);
   const dk = A.filter((r) => r.u === "DUKCAPIL" && r.st === 3);
   const lama = A.find((r) => r.p === "X" && r.h === "Kemendagri_RI");
@@ -29,8 +28,10 @@ export default async function Beranda() {
   ].filter(Boolean) as string[][];
 
   const wk = P.filter((p) => D.waktu[p]);
-  const jam = JW.map((_, j) => sum(wk, (p) => sum(D.waktu[p], (h) => h[j])));
-  const hari: [string, number][] = HW.map((h, i) => [h, sum(wk, (p) => sum(D.waktu[p][i], (x) => x))]);
+  // Hari × rentang jam, dijumlah dari semua platform yang punya sampel waktu unggah.
+  const sel = HW.map((_, i) => JW.map((_, j) => sum(wk, (p) => D.waktu[p][i][j])));
+  const jam = JW.map((_, j) => sum(sel, (r) => r[j]));
+  const hari: [string, number][] = HW.map((h, i) => [h, sum(sel[i], (x) => x)]);
   const fp: [string, number, string][] = P.map((p) => [p, pengikut(A.filter((r) => r.p === p)), warna(P, p)]);
   const tf = sum(fp, (x) => x[1]);
   const top = [...A].sort((a, b) => (b.fol ?? 0) - (a.fol ?? 0)).slice(0, 8);
@@ -41,6 +42,9 @@ export default async function Beranda() {
   const belumTinjau = D.tertib.filter((r) => r.st === "Belum ditinjau").length;
   const unitPersona = D.non.filter((r) => NT(r)).length;
   const terbesar = [...fp].sort((a, b) => b[1] - a[1])[0][0];
+  // Pengikut menurut status akun: menunjukkan berapa banyak yang dipegang akun tidak aktif.
+  const fs = STATUS.map((s, i): [string, number, string] => [s, pengikut(A.filter((r) => r.st === i)), `var(--c${i})`]).filter((x) => x[1]);
+  const pu = D.non.map((r): [string, number] => [r.u, NT(r)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3);
 
   return (
     <>
@@ -48,6 +52,10 @@ export default async function Beranda() {
       <div className="g">
         <section className="c c6 hero">
           <div><p>Total pengikut akun Official</p><b>{nf(os)}</b></div>
+          <div className="hp" role="img" aria-label={"Pengikut menurut status akun: " + fs.map(([s, v]) => `${s} ${pc(v, os)}`).join(", ")}>
+            <div>{fs.map(([s, v, x]) => <i key={s} style={{ flex: `${v} 1 0`, background: x }} data-tip={`Akun ${s.toLowerCase()}: ${nf(v)} pengikut (${pc(v, os)})`} />)}</div>
+            <p>{fs.map(([s, v, x]) => <span key={s}><i style={{ background: x }} />{s} {v / os < 0.005 ? "<1%" : pc(v, os)}</span>)}</p>
+          </div>
           <div className="hs">
             <Link href="/official"><strong>{nf(A.length)}</strong>akun Official</Link>
             <Link href="/official/konfirmasi"><strong>{nf(kf.length)}</strong>perlu konfirmasi</Link>
@@ -61,9 +69,16 @@ export default async function Beranda() {
         </section>
         <section className="c c3 k">
           <span className="nf">Akun Persona</span><b>{nf(NN)}</b><small>di {unitPersona} unit</small>
+          <div className="pu">
+            {pu.map(([u, n]) => (
+              <Link key={u} href={`/persona/unit/${u}`} data-tip={`${u}: ${nf(n)} akun Persona`}>
+                <span>{u}</span><i><u style={{ width: `${(n / pu[0][1]) * 100}%` }} /></i><em>{nf(n)}</em>
+              </Link>
+            ))}
+          </div>
           <dl className="rk"><dt>Sudah ditutup</dt><dd>{nf(tutup)}</dd><dt>Unit belum ditinjau</dt><dd>{belumTinjau}</dd></dl>
         </section>
-        <Kartu c="c5" judul="Pengikut per platform" catatan="Bagian tiap platform dari total pengikut Official.">
+        <Kartu c="c5" judul="Pengikut per platform" catatan="Bagian tiap platform dari total pengikut Official." aksi={["Analisis", "/official/analisis"]}>
           <div className="dw">
             <Donat a={fp} total={tf} tengah={<><b>{pc(Math.max(...fp.map((x) => x[1])), tf)}</b><small>{terbesar}</small></>} />
             <div className="dl">
@@ -73,27 +88,24 @@ export default async function Beranda() {
             </div>
           </div>
         </Kartu>
-        <Kartu c="c7" judul="Jam unggah" catatan={`Paling ramai pukul ${JW[pk]}. Jumlah posting dalam sampel ${wk.join(", ")}.`}>
-          <Area L={JW} v={jam} sat="posting" />
+        <Kartu c="c7" judul="Waktu unggah" catatan={`Paling ramai hari ${hk[0]}, pukul ${JW[pk]}. Sampel posting ${wk.join(", ")}.`}>
+          <PetaWaktu hari={HW} jam={JW} v={sel} />
         </Kartu>
         <Kartu c="c6" judul="Tindakan prioritas" catatan="Urut dari yang paling mendesak.">
-          <ol className="to">{T.map(([a, b, h]) => <li key={h}><b><Link href={h}>{a}</Link></b>{b}</li>)}</ol>
+          <ol className="to">{T.map(([a, b, h]) => <li key={h}><Link href={h}><b>{a}</b><span>{b}</span></Link></li>)}</ol>
         </Kartu>
-        <Kartu c="c6" judul="Akun Official dengan pengikut terbanyak" catatan={`Lima akun teratas memegang ${pc(sum(top.slice(0, 5), (r) => r.fol), os)} pengikut. Warna menunjukkan platform.`}>
+        <Kartu c="c6" judul="Akun Official dengan pengikut terbanyak" catatan={`Lima akun teratas memegang ${pc(sum(top.slice(0, 5), (r) => r.fol), os)} pengikut. Warna menunjukkan platform.`} aksi={["Semua akun", "/official"]}>
           <Lolipop a={top} mx={top[0].fol ?? 1} P={P} />
         </Kartu>
-        <Kartu c="c8" judul="Pengikut per unit" catatan="Luas kotak sebanding dengan jumlah pengikut Official. Klik untuk melihat akunnya."><Peta a={fu} /></Kartu>
-        <Kartu c="c4" judul="Hari unggah" catatan={`Terbanyak pada hari ${hk[0]}. Sampel yang sama dengan jam unggah.`}>
-          <Kolom a={hari.map(([h, v]) => [h.slice(0, 3), v])} sat="posting" w="var(--b)" />
-        </Kartu>
-        <Kartu c="c6" judul="Status akun per platform" catatan="Angka di kanan adalah persentase akun aktif.">
+        <Kartu judul="Pengikut per unit" catatan="Luas kotak sebanding dengan jumlah pengikut Official. Klik untuk melihat akunnya."><Peta a={fu} /></Kartu>
+        <Kartu c="c7" judul="Status akun per platform" catatan="Angka di kanan adalah persentase akun aktif.">
           <Legenda />
           {P.map((p) => {
             const b = A.filter((r) => r.p === p);
             return <div className="ps" key={p}><span>{p}</span><Tumpuk a={b} /><em>{pc(aktif(b), b.length)}</em></div>;
           })}
         </Kartu>
-        <Kartu c="c6" judul="Posting terakhir" catatan={`Jumlah akun menurut jarak dari posting terakhir. ${A.filter((r) => r.d === null).length} akun tanpa tanggal tidak ikut.`}>
+        <Kartu c="c5" judul="Posting terakhir" catatan={`Jumlah akun menurut jarak dari posting terakhir. ${A.filter((r) => r.d === null).length} akun tanpa tanggal tidak ikut.`}>
           <Kolom a={bt} sat="akun" w="var(--b)" />
         </Kartu>
         <Kartu judul="Kedua klaster per unit" catatan="Klik nama unit untuk melihat akun Official.">
@@ -113,7 +125,7 @@ export default async function Beranda() {
                   </td>
                   <td className="nu">{a.length}</td><td className="nu">{nf(n)}</td>
                   <td className="nu">{aktif(a)} dari {a.length}</td><td className="nu">{nf(pengikut(a))}</td>
-                  <td className="nu">{a.filter((r) => r.v).length}</td><td>{tertib[u].st}</td>
+                  <td className="nu">{a.filter((r) => r.v).length}</td><td><PilTertib st={tertib[u].st} /></td>
                 </tr>
               );
             })}

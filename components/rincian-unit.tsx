@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Batang, Kartu, Kpi, PetaPanas } from "@/components/grafik/dasar";
+import { Batang, Kartu, Kpi, PetaPanas, PilTertib } from "@/components/grafik/dasar";
 import { Kepala } from "@/components/kepala";
 import { PilihNavigasi } from "@/components/pilih-navigasi";
 import { ambilData } from "@/lib/data";
@@ -39,7 +39,7 @@ export async function RincianUnit({ unit }: { unit?: string }) {
         </Kartu>
         <Kartu judul="Penertiban">
           <dl>
-            <dt>Status</dt><dd>{t.st}</dd>
+            <dt>Status</dt><dd><PilTertib st={t.st} /></dd>
             <dt>Ditutup</dt><dd>{nf(t.n)} dari {nf(n)} akun ({pc(t.n, n)})</dd>
             <dt>Memakai nama instansi</dt><dd>{ins.length ? <Link href="/persona/instansi">{sum(ins, (z) => z.n)} akun perlu diakui atau ditutup</Link> : "Tidak ada yang terdata"}</dd>
             <dt>Catatan</dt><dd>{t.c || "Belum ada"}</dd>

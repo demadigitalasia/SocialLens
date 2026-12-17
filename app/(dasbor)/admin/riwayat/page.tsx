@@ -53,9 +53,9 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
                   <tr key={r.id}>
                     <td className="nu">{waktu.format(r.waktu)}</td>
                     <td>{r.pengguna ?? "-"}</td>
-                    <td>{r.aksi}</td>
+                    <td><code className="ka">{r.aksi}</code></td>
                     <td>{r.sasaran}</td>
-                    <td>{r.rincian ? JSON.stringify(r.rincian) : ""}</td>
+                    <td>{r.rincian ? <Rincian v={r.rincian} /> : null}</td>
                   </tr>
                 ))}
               </tbody>
@@ -72,7 +72,7 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
                   {terhapus.map((r) => (
                     <tr key={r.id}>
                       <th>{r.nama || r.email}</th><td>{r.unit}</td><td>{r.platform}</td><td className="nu">{waktu.format(r.dihapusPada!)}</td>
-                      <td><TombolYakin aksi={pulihkan} id={r.id} label="Pulihkan" tanya={`Pulihkan akun ${r.nama || r.email} (${r.unit})?`} /></td>
+                      <td className="ak"><TombolYakin aksi={pulihkan} id={r.id} label="Pulihkan" tanya={`Pulihkan akun ${r.nama || r.email} (${r.unit})?`} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -84,5 +84,21 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
         </Kartu>
       </div>
     </>
+  );
+}
+
+/** Rincian kejadian sebagai pasangan nama dan nilai, tanpa nilai kosong. */
+function Rincian({ v }: { v: unknown }) {
+  if (typeof v !== "object" || v === null) return <>{String(v)}</>;
+  const isi = Object.entries(v).filter(([, x]) => x !== null && x !== "" && x !== undefined);
+  return (
+    <span className="rc">
+      {isi.map(([k, x]) => (
+        <span key={k}>
+          <small>{k}</small>
+          {typeof x === "object" ? JSON.stringify(x) : String(x)}
+        </span>
+      ))}
+    </span>
   );
 }
