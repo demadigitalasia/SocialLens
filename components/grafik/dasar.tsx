@@ -1,0 +1,293 @@
+import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
+import { Activity, AlertTriangle, BarChart3, Building2, CheckCircle2, Info, List, MessageSquare, UserRound } from "lucide-react";
+import { STATUS, IKON_STATUS } from "@/lib/hitung/akun";
+import { nf, pc, sum } from "@/lib/format";
+
+export const warna = (P: string[], p: string) => `var(--p${P.indexOf(p)})`;
+type Gaya = React.CSSProperties & Record<`--${string}`, string | number>;
+
+export function Status({ st }: { st: number }) {
+  return (
+    <span className="st" style={{ "--x": `var(--c${st})` } as Gaya}>
+      <i className={`x${st}`} aria-hidden="true">{IKON_STATUS[st]}</i>
+      {STATUS[st]}
+    </span>
+  );
+}
+
+export function Kartu({ c = "", judul, catatan, children }: { c?: string; judul: ReactNode; catatan?: ReactNode; children: ReactNode }) {
+  return (
+    <section className={`c ${c}`}>
+      <h3>{judul}</h3>
+      <p className="no">{catatan}</p>
+      {children}
+    </section>
+  );
+}
+
+const IKON_KPI: Record<string, typeof Activity> = {
+  "Official aktif": Activity, Aktif: Activity, Status: Activity, Akun: List, Pengikut: UserRound, "Pengikut yang dipegang": UserRound,
+  "Pengikut di akun berhenti": AlertTriangle, "Jumlah posting": BarChart3, "Interaksi per posting": MessageSquare,
+  "Perlu konfirmasi": CheckCircle2, "Di luar Google Sheets": Info, "Unit terkait": Building2,
+};
+
+export function Kpi({ judul, nilai, sub, kelas = "", tambahan }: { judul: string; nilai: ReactNode; sub: ReactNode; kelas?: string; tambahan?: ReactNode }) {
+  const Ikon = IKON_KPI[judul];
+  return (
+    <div className="c c3 k">
+      <span className={kelas}>{Ikon ? <Ikon aria-hidden="true" /> : null}{judul}</span>
+      <b>{nilai}</b>
+      <small>{sub}</small>
+      {tambahan}
+    </div>
+  );
+}
+
+export function Batang({ l, v, mx, kelas = "", href, tip }: { l: string; v: number; mx: number; kelas?: string; href?: string; tip?: string }) {
+  const isi = (
+    <>
+      <span>{l}</span>
+      <i>{v && mx ? <u style={{ width: `${(v / mx) * 100}%` }} /> : null}</i>
+      <em>{nf(v)}</em>
+    </>
+  );
+  const t = tip ?? `${l}: ${nf(v)}`;
+  return href ? (
+    <Link href={href} className={`r ${kelas}`} data-tip={t}>{isi}</Link>
+  ) : (
+    <div className={`r ${kelas}`} data-tip={t}>{isi}</div>
+  );
+}
+
+export function Tumpuk({ a }: { a: { st: number }[] }) {
+  return (
+    <div className="sk">
+      {STATUS.map((s, i) => {
+        const n = a.filter((r) => r.st === i).length;
+        return n ? <i key={i} style={{ flex: `${n} 1 0`, background: `var(--c${i})` }} data-tip={`${s}: ${n} akun`} /> : null;
+      })}
+    </div>
+  );
+}
+
+export function Legenda() {
+  return (
+    <div className="lg">
+      {STATUS.map((s, i) => (
+        <span key={s}><i style={{ background: `var(--c${i})` }} />{s}</span>
+      ))}
+    </div>
+  );
+}
+
+export function Tabel({ kepala, children, kelas = "w" }: { kepala: (string | { nu: ReactNode })[]; children: ReactNode; kelas?: string }) {
+  return (
+    <div className="sc" tabIndex={0}>
+      <table className={kelas}>
+        <thead>
+          <tr>
+            {kepala.map((x, i) =>
+              typeof x === "string" ? <th key={i}>{x}</th> : <th key={i} className="nu">{x.nu}</th>,
+            )}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function PetaPanas({ kepala, baris, warnaVar }: { kepala: string[]; baris: [string, number[]][]; warnaVar: string }) {
+  const mx = Math.max(1, ...baris.flatMap((r) => r[1]));
+  return (
+    <div className="sc" tabIndex={0}>
+      <table className="hm">
+        <thead>
+          <tr><th></th>{kepala.map((x) => <th key={x}>{x}</th>)}</tr>
+        </thead>
+        <tbody>
+          {baris.map(([l, v]) => (
+            <tr key={l}>
+              <th>{l}</th>
+              {v.map((n, i) => (
+                <td
+                  key={i}
+                  style={{ background: n ? `color-mix(in srgb,var(${warnaVar}) ${Math.round(10 + (45 * n) / mx)}%,var(--s))` : "var(--bg)" }}
+                  data-tip={`${l}, ${kepala[i]}: ${nf(n)}`}
+                >
+                  {n ? nf(n) : <span className="mu">0</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Donat({ a, total, tengah }: { a: [string, number, string][]; total: number; tengah: ReactNode }) {
+  const R = 70, K = 2 * Math.PI * R;
+  const awal = a.map((_, i) => a.slice(0, i).reduce((t, x) => t + (x[1] / total) * K, 0));
+  return (
+    <div className="dn">
+      <svg viewBox="0 0 180 180" role="img" aria-label={a.map((x) => `${x[0]} ${pc(x[1], total)}`).join(", ")}>
+        {a.map(([l, v, x], i) => {
+          const n = (v / total) * K;
+          const o = awal[i];
+          return (
+            <circle key={l} cx="90" cy="90" r={R} fill="none" stroke={x} strokeWidth="26"
+              strokeDasharray={`${Math.max(0, n - 2)} ${K}`} strokeDashoffset={-o} transform="rotate(-90 90 90)"
+              data-tip={`${l}: ${nf(v)} (${pc(v, total)})`} />
+          );
+        })}
+      </svg>
+      <div className="dc">{tengah}</div>
+    </div>
+  );
+}
+
+export function Ukur({ n, t, sub }: { n: number; t: number; sub: string }) {
+  const K = Math.PI * 80;
+  return (
+    <div className="gg" data-tip={`${nf(n)} dari ${nf(t)} akun`}>
+      <svg viewBox="0 0 200 112" role="img" aria-label={pc(n, t)}>
+        <path d="M20 102A80 80 0 0 1 180 102" fill="none" stroke="var(--tr)" strokeWidth="18" />
+        <path d="M20 102A80 80 0 0 1 180 102" fill="none" stroke="var(--b)" strokeWidth="18" strokeDasharray={`${(n / t) * K} ${K}`} />
+      </svg>
+      <div><b>{pc(n, t)}</b><small>{sub}</small></div>
+    </div>
+  );
+}
+
+const skala = (m: number) => {
+  const e = 10 ** Math.floor(Math.log10(m || 1));
+  return [1, 2, 4, 5, 10].map((x) => x * e).find((x) => x >= m) || m;
+};
+
+export function Area({ L, v, sat }: { L: string[]; v: number[]; sat: string }) {
+  const m = skala(Math.max(...v)), n = v.length;
+  const q = v.map((y, i) => [((i + 0.5) / n) * 100, 100 - (y / m) * 100]);
+  const ln = q.map((z) => z.join(" ")).join("L");
+  const mx = v.indexOf(Math.max(...v));
+  return (
+    <div className="pl">
+      <div className="yt">{[0, 0.5, 1].map((k) => <span key={k} style={{ top: `${100 - k * 100}%` }}>{nf(m * k)}</span>)}</div>
+      <div className="pa">
+        {[0, 50].map((y) => <div key={y} className="gl" style={{ top: `${y}%` }} />)}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d={`M${q[0][0]} 100L${ln}L${q[n - 1][0]} 100Z`} fill="var(--b)" stroke="none" opacity=".13" />
+          <path d={`M${ln}`} stroke="var(--b)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <div className="hv">
+          {v.map((y, i) => (
+            <span key={i} data-tip={`${L[i]}: ${nf(y)} ${sat}`}>
+              <i className={i === mx ? "mx" : ""} style={{ top: `${q[i][1]}%` }} />
+              {i === mx ? <em style={{ top: `${q[i][1]}%` }}>{nf(y)}</em> : null}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="xt">{L.map((l) => <span key={l}>{l}</span>)}</div>
+    </div>
+  );
+}
+
+export function Kolom({ a, sat, w }: { a: [string, number][]; sat: string; w: string }) {
+  const m = Math.max(1, ...a.map((x) => x[1]));
+  return (
+    <>
+      <div className="kl">
+        {a.map(([l, v]) => (
+          <div key={l} data-tip={`${l}: ${nf(v)} ${sat}`}>
+            {nf(v)}
+            <u style={{ height: `${(v / m) * 82}%`, "--x": v === m ? w : `color-mix(in srgb,${w} 42%,var(--s))` } as Gaya} />
+          </div>
+        ))}
+      </div>
+      <div className="kx">{a.map(([l]) => <span key={l}>{l}</span>)}</div>
+    </>
+  );
+}
+
+export function Peta({ a }: { a: [string, number, string][] }) {
+  const W = 220, H = 100;
+  const o: [[string, number, string], number, number, number, number][] = [];
+  let q = a.filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]);
+  let x = 0, y = 0, w = W, h = H;
+  const S = sum(q, (z) => z[1]);
+  const k = (W * H) / S;
+  const maks = a.reduce((m, r) => Math.max(m, r[1]), 1);
+  while (q.length) {
+    const sd = Math.min(w, h);
+    const bk = (r: typeof q) => {
+      const t = sum(r, (z) => z[1]) * k;
+      return Math.max(...r.map((z) => Math.max((sd * sd * z[1] * k) / (t * t), (t * t) / (sd * sd * z[1] * k))));
+    };
+    const r = [q[0]];
+    let i = 1;
+    while (i < q.length && bk([...r, q[i]]) <= bk(r)) r.push(q[i++]);
+    const t = (sum(r, (z) => z[1]) * k) / sd;
+    let g = 0;
+    for (const z of r) {
+      const e = (z[1] * k) / t;
+      o.push(w >= h ? [z, x, y + g, t, e] : [z, x + g, y, e, t]);
+      g += e;
+    }
+    if (w >= h) { x += t; w -= t; } else { y += t; h -= t; }
+    q = q.slice(r.length);
+  }
+  return (
+    <div className="tm">
+      {o.map(([z, X, Y, ww, hh]) => (
+        <Link key={z[0]} href={z[2]} aria-label={`${z[0]}: ${nf(z[1])} pengikut`}
+          data-tip={`${z[0]}: ${nf(z[1])} pengikut (${pc(z[1], S)})`}
+          style={{ left: `${(X / W) * 100}%`, top: `${(Y / H) * 100}%`, width: `${(ww / W) * 100}%`, height: `${(hh / H) * 100}%`, "--k": `${Math.round(12 + 50 * Math.sqrt(z[1] / maks))}%` } as Gaya}>
+          <div><b>{z[0]}</b><small>{nf(z[1])}</small></div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+type A = { i: number; id: number; h: string; p: string; u: string; fol: number | null; st: number; int?: number | null };
+
+export function Lolipop({ a, mx, P }: { a: A[]; mx: number; P: string[] }) {
+  return (
+    <>
+      {a.map((r) => (
+        <Link key={r.id} className="lp" href={`/official/profil/${r.id}`} style={{ "--x": warna(P, r.p) } as Gaya}
+          data-tip={`${r.p}, ${r.u}: ${nf(r.fol ?? 0)} pengikut, ${STATUS[r.st].toLowerCase()}`}>
+          <span>{r.h}<small>{r.p}</small></span>
+          <i><u style={{ width: `${((r.fol ?? 0) / mx) * 100}%` }} /></i>
+          <em>{nf(r.fol ?? 0)}</em>
+        </Link>
+      ))}
+    </>
+  );
+}
+
+export function Sebar({ p, a, P }: { p: string; a: A[]; P: string[] }) {
+  const X = (v: number) => (Math.log10(v) / 5.5) * 100;
+  const Y = (v: number) => (Math.log10(v + 1) / 4) * 100;
+  return (
+    <div>
+      <h4 style={{ "--x": warna(P, p) } as Gaya}><i className="dot" />{p}<small>{a.length} akun</small></h4>
+      <div className="sp" style={{ "--x": warna(P, p) } as Gaya}>
+        {([[10, "10"], [1e3, "1rb"], [1e5, "100rb"]] as const).map(([v, t]) => <span key={t} className="x" style={{ left: `${X(v)}%` }}>{t}</span>)}
+        {([[0, "0"], [10, "10"], [100, "100"], [1e3, "1rb"], [1e4, "10rb"]] as const).map(([v, t]) => (
+          <Fragment key={t}>
+            <div className="gl" style={{ bottom: `${Math.min(100, Y(v))}%` }} />
+            <span className="y" style={{ bottom: `${Math.min(100, Y(v))}%` }}>{t}</span>
+          </Fragment>
+        ))}
+        {a.map((r) => (
+          <Link key={r.id} href={`/official/profil/${r.id}`} aria-label={r.h}
+            style={{ left: `${X(r.fol ?? 1)}%`, bottom: `${Y(r.int ?? 0)}%` }}
+            data-tip={`${r.h}, ${r.u}: ${nf(r.fol ?? 0)} pengikut, ${nf(r.int ?? 0)} interaksi per posting`} />
+        ))}
+      </div>
+    </div>
+  );
+}

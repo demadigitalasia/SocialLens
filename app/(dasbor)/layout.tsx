@@ -1,0 +1,50 @@
+import Image from "next/image";
+import { Suspense } from "react";
+import { Navigasi, type Menu } from "@/components/navigasi";
+import { Tip } from "@/components/tip";
+import { ambilData } from "@/lib/data";
+import { jam, sum } from "@/lib/format";
+import "./dasbor.css";
+
+// Data berasal dari database dan berubah saat refresh, jadi halaman tidak dibuat saat build.
+export const dynamic = "force-dynamic";
+
+export default async function TataLetak({ children }: { children: React.ReactNode }) {
+  const { A, PS, P, D, NN, kf } = await ambilData();
+  const nplat = Object.fromEntries(P.map((p) => [p, PS.filter((r) => r.p === p).length]));
+  const menu: Menu[] = [
+    { grup: "", href: "/", judul: "Beranda", ikon: "rumah" },
+    { grup: "Akun Official", href: "/official", judul: "List akun", ikon: "daftar", n: A.length },
+    { grup: "Akun Official", href: "/official/profil", judul: "Profil akun", ikon: "orang", awalan: true },
+    { grup: "Akun Official", href: "/official/analisis", judul: "Analisis", ikon: "grafik" },
+    { grup: "Akun Official", href: "/official/konfirmasi", judul: "Konfirmasi", ikon: "cek", n: kf.length },
+    { grup: "Akun Persona", href: "/persona", judul: "Ringkasan", ikon: "kisi", n: NN },
+    {
+      grup: "Akun Persona", href: "/persona/daftar", judul: "List akun", ikon: "daftar", n: PS.length, awalan: true,
+      sub: [...P].sort((a, b) => nplat[b] - nplat[a]).map((p) => ({ p, n: nplat[p], i: P.indexOf(p) })),
+    },
+    { grup: "Akun Persona", href: "/persona/unit", judul: "Rincian unit", ikon: "gedung", awalan: true },
+    { grup: "Akun Persona", href: "/persona/risiko", judul: "Analisis risiko", ikon: "awas" },
+    { grup: "Akun Persona", href: "/persona/instansi", judul: "Bernama instansi", ikon: "gedung", n: sum(D.nama, (r) => r.n) },
+    { grup: "Akun Persona", href: "/persona/penertiban", judul: "Penertiban", ikon: "cek" },
+    { grup: "Lainnya", href: "/tanya", judul: "Tanya data", ikon: "pesan" },
+    { grup: "Lainnya", href: "/metode", judul: "Data dan metode", ikon: "info" },
+  ];
+  return (
+    <>
+      <nav aria-label="Menu utama">
+        <b className="br">
+          <Image src="/logo-sociallens.png" alt="SocialLens" width={114} height={38} priority />
+        </b>
+        <Suspense>
+          <Navigasi menu={menu} />
+        </Suspense>
+        <div className="rf">
+          <small id="rw">Google Sheets: {jam(D.sheets).replace(/ \d{4} pukul/, ",")}</small>
+        </div>
+      </nav>
+      <main id="m">{children}</main>
+      <Tip />
+    </>
+  );
+}

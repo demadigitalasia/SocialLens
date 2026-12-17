@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# data dan rahasia: repo ini publik, jangan pernah masuk
+/data/
+*.csv
+*.xlsx
+*.sqlite
+*.pem
+*.key
+service-account*.json
+.env*
+!.env.contoh

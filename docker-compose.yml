@@ -1,0 +1,14 @@
+# Database untuk pengembangan lokal saja. Produksi memakai PostgreSQL dari Coolify.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sociallens
+      POSTGRES_PASSWORD: sociallens
+      POSTGRES_DB: sociallens
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+volumes:
+  dbdata:
