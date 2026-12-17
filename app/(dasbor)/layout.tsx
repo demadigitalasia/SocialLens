@@ -32,7 +32,7 @@ export default async function TataLetak({ children }: { children: React.ReactNod
     { grup: "Akun Persona", href: "/persona/penertiban", judul: "Penertiban", ikon: "cek" },
     { grup: "Lainnya", href: "/tanya", judul: "Tanya data", ikon: "pesan" },
     { grup: "Lainnya", href: "/metode", judul: "Data dan metode", ikon: "info" },
-    ...(u.peran === "pembaca" ? [] : [{ grup: "Admin", href: "/admin/input", judul: "Input data", ikon: "tambah" as const, awalan: true }]),
+    ...(u.peran === "pembaca" ? [] : [{ grup: "Admin", href: "/admin/input", judul: "Input data", ikon: "tambah" as const, awalan: true }, { grup: "Admin", href: "/admin/impor", judul: "Impor CSV", ikon: "unggah" as const }]),
     ...(u.peran === "admin"
       ? [
           { grup: "Admin", href: "/admin/pengguna", judul: "Pengguna", ikon: "pengguna" as const },
