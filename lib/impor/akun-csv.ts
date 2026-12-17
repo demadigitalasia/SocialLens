@@ -68,6 +68,7 @@ export async function analisisCsv(isi: Buffer, db: Db): Promise<Analisis> {
     if (sebelum) return void hasil.ditolak.push({ ...rg(v), alasan: `Sama dengan baris ${sebelum} di berkas ini.` });
     dilihat.set(kunci, no);
     const a = indeks.get(kunci);
+    if (a?.dihapusPada) return void hasil.ditolak.push({ ...rg(v), alasan: "Akun ini terhapus. Pulihkan dulu di Riwayat." });
     if (!a) {
       hasil.baru.push(rg(v));
       hasil.rencana.baru.push(v);

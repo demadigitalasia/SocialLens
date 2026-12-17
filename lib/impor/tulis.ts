@@ -81,6 +81,7 @@ export async function tulisDataAwal(db: Db, d: DataAwal): Promise<Hasil> {
       waktu: d.diambil ? new Date(d.diambil) : new Date(),
       status: "impor-awal",
       baru: d.akun.length,
+      salinan: d.salinan,
     });
 
     return {

@@ -5,6 +5,7 @@ import { wajibPeran } from "@/lib/auth/sesi";
 import { ambilDb } from "@/lib/db/ambil";
 import { impor } from "@/lib/db/skema";
 import { analisisCsv, MAKS_BYTE, terapkanRencana, type Analisis, type Ringkas } from "@/lib/impor/akun-csv";
+import { analisisMetrikCsv, terapkanMetrik } from "@/lib/impor/metrik-csv";
 
 export type Pratinjau =
   | { galat: string }
@@ -47,6 +48,37 @@ export async function terapkan(data: FormData): Promise<HasilTerapkan> {
   const hasil = `${a.baru.length} baru, ${a.berubah.length} berubah, ${a.sama} sama, ${a.ditolak.length} ditolak`;
   await db.insert(impor).values({ pengguna: u.email, berkas: b.nama, jumlahBaris: a.jumlah, hasil });
   await catat(u.email, "impor-akun", b.nama, { baru: a.baru.length, berubah: a.berubah.length, ditolak: a.ditolak.length });
+  revalidatePath("/", "layout");
+  return { ok: `Selesai: ${hasil}.` };
+}
+
+export async function pratinjauMetrik(data: FormData): Promise<Pratinjau> {
+  await wajibPeran("admin", "editor");
+  const b = await baca(data);
+  if (b.galat !== undefined) return { galat: b.galat };
+  const a = await analisisMetrikCsv(b.isi, await ambilDb());
+  if ("galat" in a) return a;
+  const { rencana: _r, ...ringkas } = a;
+  void _r;
+  return { berkas: b.nama, ...ringkas };
+}
+
+export async function terapkanImporMetrik(data: FormData): Promise<HasilTerapkan> {
+  const u = await wajibPeran("admin", "editor");
+  const b = await baca(data);
+  if (b.galat !== undefined) return { galat: b.galat };
+  const db = await ambilDb();
+  const a = await analisisMetrikCsv(b.isi, db);
+  if ("galat" in a) return a;
+  if (!a.rencana.length) return { galat: "Tidak ada baris baru atau berubah untuk diterapkan." };
+  try {
+    await terapkanMetrik(db, a.rencana, u.email);
+  } catch (e) {
+    return { galat: `Gagal, tidak ada yang berubah: ${(e as Error).message}` };
+  }
+  const hasil = `metrik: ${a.baru.length} baru, ${a.berubah.length} berubah, ${a.sama} sama, ${a.ditolak.length} ditolak`;
+  await db.insert(impor).values({ pengguna: u.email, berkas: b.nama, jumlahBaris: a.jumlah, hasil });
+  await catat(u.email, "impor-metrik", b.nama, { baru: a.baru.length, berubah: a.berubah.length, ditolak: a.ditolak.length });
   revalidatePath("/", "layout");
   return { ok: `Selesai: ${hasil}.` };
 }

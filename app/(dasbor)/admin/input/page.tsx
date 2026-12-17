@@ -1,11 +1,13 @@
-import { and, asc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, eq, ilike, isNull, or } from "drizzle-orm";
 import Link from "next/link";
 import { Kartu } from "@/components/grafik/dasar";
 import { Kepala } from "@/components/kepala";
+import { TombolYakin } from "@/components/tombol-yakin";
 import { wajibPeran } from "@/lib/auth/sesi";
 import { ambilDb } from "@/lib/db/ambil";
 import { akun } from "@/lib/db/skema";
 import { PLATFORM, UNIT } from "@/lib/hitung/konstanta";
+import { hapusAkun } from "./aksi";
 import { FormAkun } from "./form-akun";
 
 export const metadata = { title: "Input data | SocialLens" };
@@ -18,10 +20,10 @@ export default async function Input({ searchParams }: { searchParams: Promise<{ 
   const daftar = await db
     .select()
     .from(akun)
-    .where(and(cari ? or(ilike(akun.nama, `%${cari}%`), ilike(akun.email, `%${cari}%`)) : undefined))
+    .where(and(isNull(akun.dihapusPada), cari ? or(ilike(akun.nama, `%${cari}%`), ilike(akun.email, `%${cari}%`)) : undefined))
     .orderBy(asc(akun.id))
     .limit(50);
-  const sunting = ubah ? (await db.select().from(akun).where(eq(akun.id, Number(ubah) || 0)))[0] : undefined;
+  const sunting = ubah ? (await db.select().from(akun).where(and(eq(akun.id, Number(ubah) || 0), isNull(akun.dihapusPada))))[0] : undefined;
   const dasar = [...new Set((await db.select({ d: akun.dasarKlasifikasi }).from(akun)).map((r) => r.d).filter(Boolean))].sort();
   return (
     <>
@@ -37,12 +39,15 @@ export default async function Input({ searchParams }: { searchParams: Promise<{ 
           </form>
           <div className="sc">
             <table>
-              <thead><tr><th>Akun</th><th>Unit</th><th>Platform</th><th>Klaster</th><th>Sumber</th><th></th></tr></thead>
+              <thead><tr><th>Akun</th><th>Unit</th><th>Platform</th><th>Klaster</th><th>Sumber</th><th>Aksi</th></tr></thead>
               <tbody>
                 {daftar.map((r) => (
                   <tr key={r.id}>
                     <th>{r.nama || r.email}</th><td>{r.unit}</td><td>{r.platform}</td><td>{r.klaster === "official" ? "Official" : "Persona"}</td><td>{r.sumber === "manual" ? "Form" : r.sumber === "pencarian" ? "Pencarian" : "Google Sheets"}</td>
-                    <td><Link href={`/admin/input?ubah=${r.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>Ubah</Link></td>
+                    <td><Link href={`/admin/input?ubah=${r.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>Ubah</Link>
+                      {r.klaster === "official" ? <> · <Link href={`/admin/input/metrik/${r.id}`}>Metrik</Link></> : null}
+                      <TombolYakin aksi={hapusAkun} id={r.id} label="Hapus" tanya={`Hapus akun ${r.nama || r.email} (${r.unit}, ${r.platform})? Admin bisa memulihkannya di Riwayat.`} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

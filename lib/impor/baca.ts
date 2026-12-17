@@ -44,6 +44,8 @@ export type DataAwal = {
   peringatan: string[];
   /** waktu pengambilan Google Sheets (dari sinkron.json), bila ada */
   diambil: string | null;
+  /** isi Sheets saat terakhir diterapkan di versi lokal, pembanding sinkron pertama */
+  salinan: Record<string, string>[] | null;
 };
 
 /** Sama dengan aturan di alat/sinkron.py: tanpa @, tanpa apostrof depan, huruf kecil. */
@@ -168,6 +170,12 @@ export function bacaDataAwal(folder: string): DataAwal {
     })),
     waktuUnggah: JSON.parse(readFileSync(p("dashboard", "waktu-unggah.json"), "utf8")),
     peringatan,
+    salinan: existsSync(p("sheets-terakhir.csv"))
+      ? csv(p("sheets-terakhir.csv")).map((r) => ({
+          unit: r["Unit"], platform: r["Platform"], nama: r["Nama Akun"], bagian: r["Bagian"] ?? "", email: r["Email"] ?? "",
+          pic: r["PIC"] ?? "", keterangan: r["Keterangan"] ?? "", tautan: r["Tautan"] ?? "",
+        }))
+      : null,
     diambil: existsSync(p("sinkron.json")) ? (JSON.parse(readFileSync(p("sinkron.json"), "utf8")).diambil ?? null) : null,
   };
 }

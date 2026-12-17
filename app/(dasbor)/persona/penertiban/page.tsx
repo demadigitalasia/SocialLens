@@ -1,21 +1,24 @@
 import Link from "next/link";
 import { Kartu, Kpi, Tabel } from "@/components/grafik/dasar";
 import { Kepala } from "@/components/kepala";
+import { penggunaSaatIni } from "@/lib/auth/sesi";
 import { ambilData } from "@/lib/data";
 import { nf } from "@/lib/format";
+import { FormPenertiban } from "./form-penertiban";
 
 export const metadata = { title: "Penertiban Persona | SocialLens" };
 
 export default async function Penertiban() {
   const { D, NT, NN, tutup, tertib } = await ambilData();
   const q = D.non.filter(NT);
+  const bolehUbah = (await penggunaSaatIni())?.peran !== "pembaca";
   return (
     <>
       <Kepala judul="Penertiban Persona" sub="Kemajuan peninjauan dan penutupan akun di tiap unit." />
       <div className="g">
         <Kpi judul="Akun ditutup" nilai={nf(tutup)} sub={`dari ${nf(NN)} akun`} />
         <Kpi judul="Unit belum ditinjau" nilai={D.tertib.filter((r) => r.st === "Belum ditinjau").length} sub={`dari ${q.length} unit yang punya akun`} />
-        <Kartu judul="Status tiap unit" catatan="Perbarui lewat Admin (tahap 3).">
+        <Kartu judul="Status tiap unit">
           <Tabel kepala={["Unit", "Status", { nu: "Akun" }, { nu: "Ditutup" }, "Kemajuan", "Catatan"]}>
             {q.map((r) => {
               const t = tertib[r.u], n = NT(r);
@@ -34,6 +37,11 @@ export default async function Penertiban() {
             })}
           </Tabel>
         </Kartu>
+        {bolehUbah ? (
+          <Kartu judul="Ubah keputusan unit">
+            <FormPenertiban baris={q.map((r) => tertib[r.u])} />
+          </Kartu>
+        ) : null}
         <Kartu judul="Langkah penertiban">
           <ol>
             <li><b>Bekukan aktivitas</b>Hentikan posting, suka, dan komentar dari semua akun anonim.</li>

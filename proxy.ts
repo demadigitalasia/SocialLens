@@ -15,5 +15,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!masuk|healthz|_next/static|_next/image|favicon.ico|logo-sociallens.png).*)"],
+  matcher: ["/((?!masuk|healthz|api/cron/|_next/static|_next/image|favicon.ico|logo-sociallens.png).*)"],
 };

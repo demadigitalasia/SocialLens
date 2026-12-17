@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { pratinjau, terapkan, type HasilTerapkan, type Pratinjau } from "./aksi";
+import type { HasilTerapkan, Pratinjau } from "./aksi";
 
 const SAMPEL = 100;
 
@@ -27,7 +27,13 @@ function Tabel({ judul, baris, galat }: { judul: string; baris: { baris: number;
   );
 }
 
-export function FormImpor() {
+type Aksi = {
+  pratinjau: (data: FormData) => Promise<Pratinjau>;
+  terapkan: (data: FormData) => Promise<HasilTerapkan>;
+  label: string;
+};
+
+export function FormImpor({ pratinjau, terapkan, label }: Aksi) {
   const [berkas, setBerkas] = useState<File | null>(null);
   const [hasil, setHasil] = useState<Pratinjau | null>(null);
   const [akhir, setAkhir] = useState<HasilTerapkan | null>(null);
@@ -55,7 +61,7 @@ export function FormImpor() {
         <input
           type="file"
           accept=".csv,text/csv"
-          aria-label="Berkas CSV"
+          aria-label={label}
           key={berkas ? "ada" : "kosong"}
           onChange={(e) => {
             setBerkas(e.target.files?.[0] ?? null);
