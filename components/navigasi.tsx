@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useRef } from "react";
-import { Activity, AlertTriangle, BarChart3, Building2, CheckCircle2, Grid2x2, Home, Info, List, MessageSquare, Search, UserRound } from "lucide-react";
+import { Activity, AlertTriangle, BarChart3, Building2, CheckCircle2, Grid2x2, History, Home, Info, List, MessageSquare, PlusCircle, Search, UserRound, Users } from "lucide-react";
 
-const IKON = { rumah: Home, daftar: List, orang: UserRound, grafik: BarChart3, cek: CheckCircle2, kisi: Grid2x2, awas: AlertTriangle, gedung: Building2, info: Info, pesan: MessageSquare, denyut: Activity };
+const IKON = { rumah: Home, daftar: List, orang: UserRound, grafik: BarChart3, cek: CheckCircle2, kisi: Grid2x2, awas: AlertTriangle, gedung: Building2, info: Info, pesan: MessageSquare, denyut: Activity, tambah: PlusCircle, pengguna: Users, riwayat: History };
 export type IkonKunci = keyof typeof IKON;
 
 export type Menu = { grup: string; href: string; judul: string; ikon: IkonKunci; n?: number; awalan?: boolean; sub?: { p: string; n: number; i: number }[] };

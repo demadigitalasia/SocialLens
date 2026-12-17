@@ -8,6 +8,13 @@
       "when": 1797484445864,
       "tag": "0000_awal",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797485213541,
+      "tag": "0001_noisy_stick",
+      "breakpoints": true
     }
   ]
 }

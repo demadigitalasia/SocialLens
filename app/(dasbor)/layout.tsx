@@ -2,6 +2,8 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { Navigasi, type Menu } from "@/components/navigasi";
 import { Tip } from "@/components/tip";
+import { keluar } from "@/app/masuk/aksi";
+import { penggunaSaatIni } from "@/lib/auth/sesi";
 import { ambilData } from "@/lib/data";
 import { jam, sum } from "@/lib/format";
 import "./dasbor.css";
@@ -11,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TataLetak({ children }: { children: React.ReactNode }) {
   const { A, PS, P, D, NN, kf } = await ambilData();
+  const u = (await penggunaSaatIni())!;
   const nplat = Object.fromEntries(P.map((p) => [p, PS.filter((r) => r.p === p).length]));
   const menu: Menu[] = [
     { grup: "", href: "/", judul: "Beranda", ikon: "rumah" },
@@ -29,6 +32,13 @@ export default async function TataLetak({ children }: { children: React.ReactNod
     { grup: "Akun Persona", href: "/persona/penertiban", judul: "Penertiban", ikon: "cek" },
     { grup: "Lainnya", href: "/tanya", judul: "Tanya data", ikon: "pesan" },
     { grup: "Lainnya", href: "/metode", judul: "Data dan metode", ikon: "info" },
+    ...(u.peran === "pembaca" ? [] : [{ grup: "Admin", href: "/admin/input", judul: "Input data", ikon: "tambah" as const, awalan: true }]),
+    ...(u.peran === "admin"
+      ? [
+          { grup: "Admin", href: "/admin/pengguna", judul: "Pengguna", ikon: "pengguna" as const },
+          { grup: "Admin", href: "/admin/riwayat", judul: "Riwayat", ikon: "riwayat" as const },
+        ]
+      : []),
   ];
   return (
     <>
@@ -40,6 +50,16 @@ export default async function TataLetak({ children }: { children: React.ReactNod
           <Navigasi menu={menu} />
         </Suspense>
         <div className="rf">
+          <div className="us">
+            <b>{u.nama}</b>
+            <small>{u.email} · {u.peran === "admin" ? "Admin" : u.peran === "editor" ? "Editor" : "Pembaca"}</small>
+            <span>
+              <a href="/profil">Ganti kata sandi</a>
+              <form action={keluar}>
+                <button type="submit">Keluar</button>
+              </form>
+            </span>
+          </div>
           <small id="rw">Google Sheets: {jam(D.sheets).replace(/ \d{4} pukul/, ",")}</small>
         </div>
       </nav>

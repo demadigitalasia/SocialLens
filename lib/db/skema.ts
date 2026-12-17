@@ -161,3 +161,37 @@ export const aiPemakaian = pgTable("ai_pemakaian", {
   tokenKeluar: integer("token_keluar").notNull().default(0),
   tokenCache: integer("token_cache").notNull().default(0),
 });
+
+export const peran = pgEnum("peran", ["admin", "editor", "pembaca"]);
+
+/** Akun pengguna aplikasi. Kata sandi hanya disimpan sebagai hash scrypt. */
+export const pengguna = pgTable("pengguna", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  nama: text("nama").notNull(),
+  peran: peran("peran").notNull().default("pembaca"),
+  hashSandi: text("hash_sandi").notNull(),
+  aktif: boolean("aktif").notNull().default(true),
+  wajibGanti: boolean("wajib_ganti").notNull().default(false),
+  dibuatPada: timestamp("dibuat_pada", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** id = SHA-256 dari token di cookie; token asli tidak disimpan. */
+export const sesi = pgTable("sesi", {
+  id: text("id").primaryKey(),
+  penggunaId: integer("pengguna_id")
+    .notNull()
+    .references(() => pengguna.id, { onDelete: "cascade" }),
+  berakhir: timestamp("berakhir", { withTimezone: true }).notNull(),
+});
+
+/** Percobaan masuk yang gagal, untuk pembatasan per email dan per alamat IP. */
+export const percobaanMasuk = pgTable(
+  "percobaan_masuk",
+  {
+    id: serial("id").primaryKey(),
+    kunci: text("kunci").notNull(),
+    waktu: timestamp("waktu", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("percobaan_kunci_idx").on(t.kunci, t.waktu)],
+);
