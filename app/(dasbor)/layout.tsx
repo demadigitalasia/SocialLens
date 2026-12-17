@@ -19,9 +19,12 @@ import "./poles.css";
 export const dynamic = "force-dynamic";
 
 export default async function TataLetak({ children }: { children: React.ReactNode }) {
-  const { PS, P, D, kf } = await ambilData();
+  const { A, PS, P, D, kf } = await ambilData();
   const u = (await penggunaSaatIni())!;
-  const nplat = Object.fromEntries(P.map((p) => [p, PS.filter((r) => r.p === p).length]));
+  const perPlatform = (rows: { p: string }[]) => {
+    const n = Object.fromEntries(P.map((p) => [p, rows.filter((r) => r.p === p).length]));
+    return [...P].filter((p) => n[p]).sort((a, b) => n[b] - n[a]).map((p) => ({ p, n: n[p], i: P.indexOf(p) }));
+  };
   const cek = u.peran === "pembaca" ? null : bacaCek((await sumberAktif(await ambilDb()))?.hasilPemeriksaan);
   const menunggu = cek ? cek.baru + cek.berubah + cek.hilang : 0;
   const ai = aiAktif(await bacaPengaturan(await ambilDb()));
@@ -29,13 +32,13 @@ export default async function TataLetak({ children }: { children: React.ReactNod
   const menu: Menu[] = [
     { grup: "", href: "/", judul: "Beranda", ikon: "rumah" },
     { grup: "Akun Official", href: "/official", judul: "List akun", ikon: "daftar" },
-    { grup: "Akun Official", href: "/official/profil", judul: "Profil akun", ikon: "orang", awalan: true },
+    { grup: "Akun Official", href: "/official/profil", judul: "Profil akun", ikon: "orang", awalan: true, sub: perPlatform(A) },
     { grup: "Akun Official", href: "/official/analisis", judul: "Analisis", ikon: "grafik" },
     { grup: "Akun Official", href: "/official/konfirmasi", judul: "Konfirmasi", ikon: "tanya", n: kf.length },
     { grup: "Akun Persona", href: "/persona", judul: "Ringkasan", ikon: "kisi" },
     {
       grup: "Akun Persona", href: "/persona/daftar", judul: "List akun", ikon: "kontak", awalan: true,
-      sub: [...P].sort((a, b) => nplat[b] - nplat[a]).map((p) => ({ p, n: nplat[p], i: P.indexOf(p) })),
+      sub: perPlatform(PS),
     },
     { grup: "Akun Persona", href: "/persona/unit", judul: "Rincian unit", ikon: "gedung", awalan: true },
     { grup: "Akun Persona", href: "/persona/risiko", judul: "Analisis risiko", ikon: "awas" },

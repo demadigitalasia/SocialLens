@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useState, useTransition } from "react";
 import { aturSumber, cek, ringkasPerubahan, terapkan, type BarisUbah, type HasilSumber, type Pratinjau } from "./aksi";
+import { Kosong } from "@/components/kosong";
 
 const SAMPEL = 200;
 const KOLOM: Record<string, string> = { bagian: "Bagian", email: "Email", pic: "PIC", keterangan: "Keterangan", tautan: "Tautan" };
@@ -61,7 +62,7 @@ export function PanelRefresh({ admin, ai }: { admin: boolean; ai: boolean }) {
     <div className="fa" style={{ display: "block" }}>
       <p><button type="button" disabled={sibuk} onClick={periksa}>{sibuk ? "Memproses…" : "Periksa perubahan"}</button></p>
       {akhir?.galat ? <p role="alert" className="mg">{akhir.galat}</p> : null}
-      {akhir?.ok ? <p role="status">{akhir.ok}</p> : null}
+      {akhir?.ok ? <Kosong jenis="berhasil" judul="Perubahan diterapkan" kecil>{akhir.ok}</Kosong> : null}
       {h && "galat" in h ? <p role="alert" className="mg">{h.galat}</p> : null}
       {h && !("galat" in h) ? (
         <>

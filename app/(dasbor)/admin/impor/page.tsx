@@ -8,6 +8,7 @@ import { KOLOM } from "@/lib/impor/akun-csv";
 import { KOLOM_METRIK } from "@/lib/impor/metrik-csv";
 import { pratinjau, pratinjauMetrik, terapkan, terapkanImporMetrik } from "./aksi";
 import { FormImpor } from "./form-impor";
+import { Kosong } from "@/components/kosong";
 
 export const metadata = { title: "Impor CSV | SocialLens" };
 const waktu = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
@@ -46,7 +47,7 @@ export default async function Impor() {
               </table>
             </div>
           ) : (
-            <p className="mk">Belum ada impor.</p>
+            <Kosong judul="Belum ada impor" kecil>Riwayat muncul setelah berkas pertama diterapkan.</Kosong>
           )}
         </Kartu>
       </div>

@@ -6,6 +6,7 @@ import { Saringan } from "@/components/saringan";
 import { ambilData } from "@/lib/data";
 import { ada, nf, pc, sum } from "@/lib/format";
 import { aktif, pengikut, type Akun } from "@/lib/hitung/akun";
+import { Kosong } from "@/components/kosong";
 
 export const metadata = { title: "Analisis akun Official | SocialLens" };
 
@@ -125,7 +126,7 @@ export default async function Analisis({ searchParams }: { searchParams: Promise
           ) : null}
         </div>
       ) : (
-        <section className="c">Tidak ada akun Official untuk pilihan ini.</section>
+        <section className="c"><Kosong judul="Tidak ada akun Official untuk pilihan ini">Pilih unit atau platform lain.</Kosong></section>
       )}
     </>
   );

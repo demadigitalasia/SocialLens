@@ -6,6 +6,7 @@ import { ambilData } from "@/lib/data";
 import { ada, nf } from "@/lib/format";
 import { tautan } from "@/lib/hitung/akun";
 import { bacaSaringPersona, QL, saringPersona } from "@/lib/saring";
+import { Kosong } from "@/components/kosong";
 
 export const metadata = { title: "List akun Persona | SocialLens" };
 const N = 100;
@@ -55,8 +56,8 @@ export default async function DaftarPersona({ searchParams }: { searchParams: Pr
         ]}
       />
       <section className="c">
-        <p className="no" role="status">{v.length ? `${nf(v.length)} dari ${nf(L)} baris cocok.` : "Tidak ada akun yang cocok. Longgarkan saringannya."}</p>
-        <Tabel
+        {v.length ? <p className="no" role="status">{`${nf(v.length)} dari ${nf(L)} baris cocok.`}</p> : <Kosong jenis="cari" judul="Tidak ada akun yang cocok">Longgarkan atau hapus saringannya.</Kosong>}
+        {v.length ? <Tabel
           kelas="pw"
           kepala={kolom.map(([k, t, z]) => {
             const b = <Link key={k} href={kueri({ s: k, d: String(F.s === k ? -F.d : 1) })} scroll={false} style={{ color: "inherit", textDecoration: "none" }}>{t}{F.s === k ? (F.d > 0 ? " ↑" : " ↓") : ""}</Link>;
@@ -79,7 +80,7 @@ export default async function DaftarPersona({ searchParams }: { searchParams: Pr
               </tr>
             );
           })}
-        </Tabel>
+        </Tabel> : null}
         <div className="pager">
           <span className="mu">{v.length ? `${nf((pg - 1) * N + 1)}–${nf(Math.min(v.length, pg * N))} dari ${nf(v.length)} akun` : "0 akun"}</span>
           <div className="bt">

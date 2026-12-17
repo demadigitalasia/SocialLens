@@ -17,12 +17,12 @@ type Props = {
   menu: Menu[];
   ringkas: boolean;
   tutup: string[];
-  subBuka: boolean;
+  subBuka: string[];
   segar: Segar;
   pengguna: Pengguna;
   onRingkas: () => void;
   onGrup: (k: string) => void;
-  onSub: () => void;
+  onSub: (k: string) => void;
   onTutupLaci: () => void;
 };
 
@@ -80,7 +80,8 @@ export function Sidebar({ menu, ringkas, tutup, subBuka, segar, pengguna, onRing
                 {isi.map((m) => {
                   const Ikon = IKON[m.ikon];
                   const on = cocok(m, path) && !(m.sub && sub && !ringkas);
-                  const subTerbuka = !!m.sub && !ringkas && subBuka;
+                  const ks = kunciGrup(m.href);
+                  const subTerbuka = !!m.sub && !ringkas && subBuka.includes(ks);
                   return (
                     <div key={m.href} className="sb-item">
                       <Link href={m.href} aria-current={on ? "page" : undefined} data-tip={tip(m.n ? `${m.judul} (${nf(m.n)})` : m.judul)}>
@@ -89,12 +90,12 @@ export function Sidebar({ menu, ringkas, tutup, subBuka, segar, pengguna, onRing
                         {m.n ? <em>{nf(m.n)}</em> : null}
                       </Link>
                       {m.sub && !ringkas ? (
-                        <button type="button" className="sb-ikon sb-buka" aria-expanded={subTerbuka} aria-controls="sb-platform" aria-label={`${subTerbuka ? "Sembunyikan" : "Tampilkan"} ${m.judul} per platform`} onClick={onSub}>
+                        <button type="button" className="sb-ikon sb-buka" aria-expanded={subTerbuka} aria-controls={"sb-" + ks} aria-label={`${subTerbuka ? "Sembunyikan" : "Tampilkan"} ${m.judul} per platform`} onClick={() => onSub(ks)}>
                           <ChevronDown aria-hidden="true" />
                         </button>
                       ) : null}
                       {m.sub && subTerbuka ? (
-                        <div className="sb-sub" id="sb-platform" role="group" aria-label={`${m.judul} per platform`}>
+                        <div className="sb-sub" id={"sb-" + ks} role="group" aria-label={`${m.judul} per platform`}>
                           {m.sub.map((s) => (
                             <Link key={s.p} href={`${m.href}?p=${encodeURIComponent(s.p)}`} aria-current={cocok(m, path) && sub === s.p ? "page" : undefined}>
                               <i style={{ ["--x" as string]: `var(--p${s.i})` }} aria-hidden="true" />

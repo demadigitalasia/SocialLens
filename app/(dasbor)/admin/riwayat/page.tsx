@@ -8,6 +8,7 @@ import { ambilDb } from "@/lib/db/ambil";
 import { akun, audit } from "@/lib/db/skema";
 import { saringRiwayat, type SaringRiwayat } from "@/lib/saring-riwayat";
 import { pulihkan } from "./aksi";
+import { Kosong } from "@/components/kosong";
 
 export const metadata = { title: "Riwayat | SocialLens" };
 
@@ -61,7 +62,7 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
               </tbody>
             </table>
           </div>
-          {baris.length ? null : <p className="mk">Tidak ada kejadian yang cocok.</p>}
+          {baris.length ? null : <Kosong jenis="cari" judul="Tidak ada kejadian yang cocok" kecil />}
         </Kartu>
         <Kartu judul={`Akun terhapus (${terhapus.length})`} catatan="Dipulihkan beserta riwayat metriknya.">
           {terhapus.length ? (
@@ -79,7 +80,7 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
               </table>
             </div>
           ) : (
-            <p className="mk">Tidak ada akun terhapus.</p>
+            <Kosong judul="Tidak ada akun terhapus" kecil />
           )}
         </Kartu>
       </div>

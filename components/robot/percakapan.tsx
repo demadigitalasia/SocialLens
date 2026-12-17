@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { tanyaData } from "@/app/(dasbor)/tanya/aksi";
 import type { Jejak } from "@/lib/ai/deepseek";
@@ -48,6 +49,8 @@ async function kirim(teks: string) {
 
 const namaHitung: Record<string, string> = { hitung_official: "akun Official", daftar_official: "daftar akun Official", hitung_persona: "akun Persona", penertiban: "penertiban", info_data: "info data" };
 
+const AVATAR = { assistant: "/gambar/robot/robot-berhasil.png", galat: "/gambar/robot/robot-bingung.png" };
+
 export function useSibuk() {
   return useSyncExternalStore(langgan, () => keadaan.sibuk, () => false);
 }
@@ -70,16 +73,30 @@ export function Percakapan({ siapa, contoh, aktif }: { siapa: string; contoh: st
       {aktif ? null : <p className="mg">Fitur AI belum aktif. Admin bisa mengisinya di Admin › AI.</p>}
       <div className="tn-isi" aria-live="polite">
         {pesan.length === 0 ? (
-          <div className="qk">{contoh.map((q) => <button key={q} type="button" disabled={!aktif} onClick={() => kirim(q)}>{q}</button>)}</div>
+          <>
+            <div className="tn-sapa">
+              <Image src="/gambar/robot/robot-diam.png" alt="" width={1024} height={1024} sizes="96px" />
+              <p><b>Halo, saya Lensa.</b>Tanyakan angka di dasbor ini. Coba salah satu contoh di bawah.</p>
+            </div>
+            <div className="qk">{contoh.map((q) => <button key={q} type="button" disabled={!aktif} onClick={() => kirim(q)}>{q}</button>)}</div>
+          </>
         ) : (
           pesan.map((m, i) => (
-            <div key={i} className={`tn-g tn-${m.role}`}>
-              {m.content.replace(/\*\*/g, "")}
-              {m.jejak?.length ? <small>Dihitung dari: {[...new Set(m.jejak.map((j) => namaHitung[j.fungsi] ?? j.fungsi))].join(", ")}</small> : null}
+            <div key={i} className={m.role === "user" ? "tn-b tn-b-user" : "tn-b"}>
+              {m.role === "user" ? null : <Image src={AVATAR[m.role]} alt="" width={1024} height={1024} sizes="32px" className="tn-av" />}
+              <div className={`tn-g tn-${m.role}`}>
+                {m.content.replace(/\*\*/g, "")}
+                {m.jejak?.length ? <small>Dihitung dari: {[...new Set(m.jejak.map((j) => namaHitung[j.fungsi] ?? j.fungsi))].join(", ")}</small> : null}
+              </div>
             </div>
           ))
         )}
-        {sibuk ? <p className="mk">Menghitung dan menyusun jawaban…</p> : null}
+        {sibuk ? (
+          <div className="tn-b tn-tunggu">
+            <Image src="/gambar/robot/robot-pikir.png" alt="" width={1024} height={1024} sizes="32px" className="tn-av" />
+            <p className="mk">Menghitung dan menyusun jawaban…</p>
+          </div>
+        ) : null}
         <div ref={ujung} />
       </div>
       <form className="qf" onSubmit={(e) => { e.preventDefault(); lepas(); }}>

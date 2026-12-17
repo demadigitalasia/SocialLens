@@ -6,6 +6,7 @@ import { ambilData } from "@/lib/data";
 import { tgl, v0 } from "@/lib/format";
 import { STATUS } from "@/lib/hitung/akun";
 import { bacaSaringOfficial, KOLOM_OFFICIAL, saringOfficial } from "@/lib/saring";
+import { Kosong } from "@/components/kosong";
 
 export const metadata = { title: "List akun Official | SocialLens" };
 
@@ -56,7 +57,7 @@ export default async function ListOfficial({ searchParams }: { searchParams: Pro
             ))}
           </Tabel>
         ) : (
-          <p>Tidak ada akun yang cocok. Longgarkan saringannya.</p>
+          <Kosong jenis="cari" judul="Tidak ada akun yang cocok">Longgarkan atau hapus saringannya.</Kosong>
         )}
       </section>
     </>

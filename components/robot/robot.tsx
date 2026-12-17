@@ -1,5 +1,6 @@
 "use client";
 import { X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -13,17 +14,10 @@ function contohUntuk(jalur: string) {
   return ["Ringkas kondisi akun Official", "Unit mana yang paling banyak akun berhenti?"];
 }
 
-/** Gambar datar sementara; pose berpikir saat menunggu jawaban. */
+/** Wajah robot Lensa; pose berpikir saat menunggu jawaban. */
 function Gambar({ pikir }: { pikir: boolean }) {
   return (
-    <svg viewBox="0 0 48 48" className={pikir ? "rb-g rb-pikir" : "rb-g"} aria-hidden="true">
-      <path d="M24 6v6" stroke="#E85002" strokeWidth="3" />
-      <circle cx="24" cy="6" r="3" fill="#E85002" stroke="none" />
-      <rect x="8" y="12" width="32" height="28" rx="10" fill="#171412" stroke="none" />
-      <circle cx="24" cy="24" r="8" fill="#fff" stroke="none" />
-      <circle className="rb-mata" cx="24" cy="24" r="4" fill="#E85002" stroke="none" />
-      <path d="M18 35h12" stroke="#fff" strokeWidth="2" />
-    </svg>
+    <Image src={pikir ? "/gambar/robot/robot-pikir.png" : "/gambar/robot/robot-diam.png"} alt="" width={1024} height={1024} sizes="56px" className={pikir ? "rb-g rb-pikir" : "rb-g"} priority />
   );
 }
 
@@ -45,7 +39,7 @@ export function Robot({ siapa, aktif }: { siapa: string; aktif: boolean }) {
       {buka ? (
         <section className="rb-p" role="dialog" aria-label="Tanya data">
           <div className="qh">
-            <h3>Tanya data</h3>
+            <h3><Image src="/gambar/robot/robot-diam.png" alt="" width={1024} height={1024} sizes="28px" className="rb-av" />Tanya data</h3>
             <button type="button" aria-label="Tutup" onClick={tutup}><X aria-hidden="true" /></button>
           </div>
           <Percakapan siapa={siapa} contoh={contohUntuk(jalur)} aktif={aktif} />

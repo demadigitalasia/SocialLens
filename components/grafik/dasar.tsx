@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { Activity, AlertTriangle, BarChart3, Building2, CheckCircle2, Info, List, MessageSquare, UserRound } from "lucide-react";
+import { Activity, AlertTriangle, BarChart3, Building2, CheckCircle2, Cpu, Info, KeyRound, List, MessageSquare, UserRound } from "lucide-react";
 import { STATUS, IKON_STATUS } from "@/lib/hitung/akun";
 import { nf, pc, sum } from "@/lib/format";
 
@@ -37,6 +37,7 @@ const IKON_KPI: Record<string, typeof Activity> = {
   "Official aktif": Activity, Aktif: Activity, Status: Activity, Akun: List, Pengikut: UserRound, "Pengikut yang dipegang": UserRound,
   "Pengikut di akun berhenti": AlertTriangle, "Jumlah posting": BarChart3, "Interaksi per posting": MessageSquare,
   "Perlu konfirmasi": CheckCircle2, "Di luar Google Sheets": Info, "Unit terkait": Building2,
+  "Kunci API": KeyRound, Model: Cpu, "Panggilan 30 hari": MessageSquare,
 };
 
 export function Kpi({ judul, nilai, sub, kelas = "", tambahan }: { judul: string; nilai: ReactNode; sub: ReactNode; kelas?: string; tambahan?: ReactNode }) {
@@ -174,11 +175,21 @@ export function Donat({ a, total, tengah }: { a: [string, number, string][]; tot
 
 export function Ukur({ n, t, sub }: { n: number; t: number; sub: string }) {
   const K = Math.PI * 80;
+  const sudut = (k: number) => Math.PI * (1 - k);
   return (
     <div className="gg" data-tip={`${nf(n)} dari ${nf(t)} akun`}>
       <svg viewBox="0 0 200 112" role="img" aria-label={pc(n, t)}>
-        <path d="M20 102A80 80 0 0 1 180 102" fill="none" stroke="var(--tr)" strokeWidth="18" />
-        <path d="M20 102A80 80 0 0 1 180 102" fill="none" stroke="var(--b)" strokeWidth="18" strokeDasharray={`${(n / t) * K} ${K}`} />
+        <defs>
+          <linearGradient id="ukur-g" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#ffb27a" />
+            <stop offset="1" stopColor="var(--cta)" />
+          </linearGradient>
+        </defs>
+        <path d="M20 102A80 80 0 0 1 180 102" fill="none" stroke="var(--tr)" strokeWidth="16" strokeLinecap="round" />
+        {n ? <path d="M20 102A80 80 0 0 1 180 102" fill="none" stroke="url(#ukur-g)" strokeWidth="16" strokeLinecap="round" strokeDasharray={`${(n / t) * K} ${K}`} /> : null}
+        {[0.25, 0.5, 0.75].map((k) => (
+          <line key={k} x1={100 + 62 * Math.cos(sudut(k))} y1={102 - 62 * Math.sin(sudut(k))} x2={100 + 56 * Math.cos(sudut(k))} y2={102 - 56 * Math.sin(sudut(k))} stroke="var(--z2)" strokeWidth="2" strokeLinecap="round" />
+        ))}
       </svg>
       <div><b>{pc(n, t)}</b><small>{sub}</small></div>
     </div>
@@ -262,33 +273,52 @@ export function Peta({ a }: { a: [string, number, string][] }) {
     if (w >= h) { x += t; w -= t; } else { y += t; h -= t; }
     q = q.slice(r.length);
   }
+  const urut = a.filter((z) => z[1] > 0).sort((x, y) => y[1] - x[1]);
   return (
-    <div className="tm">
-      {o.map(([z, X, Y, ww, hh]) => (
-        <Link key={z[0]} href={z[2]} aria-label={`${z[0]}: ${nf(z[1])} pengikut`}
-          data-tip={`${z[0]}: ${nf(z[1])} pengikut (${pc(z[1], S)})`}
-          style={{ left: `${(X / W) * 100}%`, top: `${(Y / H) * 100}%`, width: `${(ww / W) * 100}%`, height: `${(hh / H) * 100}%`, "--k": `${Math.round(12 + 50 * Math.sqrt(z[1] / maks))}%` } as Gaya}>
-          <div><b>{z[0]}</b><small>{nf(z[1])}</small></div>
-        </Link>
-      ))}
+    <div className="tmw">
+      <div className="tm">
+        {o.map(([z, X, Y, ww, hh], i) => {
+          const kk = Math.round(14 + 62 * Math.sqrt(z[1] / maks));
+          return (
+            <Link key={z[0]} href={z[2]} aria-label={`${z[0]}: ${nf(z[1])} pengikut`} data-gelap={kk >= 45 ? "" : undefined}
+              data-tip={`${z[0]}: ${nf(z[1])} pengikut (${pc(z[1], S)})`}
+              style={{ left: `${(X / W) * 100}%`, top: `${(Y / H) * 100}%`, width: `${(ww / W) * 100}%`, height: `${(hh / H) * 100}%`, "--k": `${kk}%`, "--d": `${i * 35}ms` } as Gaya}>
+              <div><b>{z[0]}</b><small>{nf(z[1])}</small><em>{pc(z[1], S)}</em></div>
+            </Link>
+          );
+        })}
+      </div>
+      <ol className="tml" aria-label="Urutan unit">
+        {urut.map(([l, v, h]) => (
+          <li key={l}>
+            <Link href={h} data-tip={`${l}: ${nf(v)} pengikut`}>
+              <span>{l}</span><em>{nf(v)}</em><small>{pc(v, S)}</small>
+              <i aria-hidden="true"><u style={{ width: `${(v / urut[0][1]) * 100}%` }} /></i>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
 
-type A = { i: number; id: number; h: string; p: string; u: string; fol: number | null; st: number; int?: number | null };
+type A ={ i: number; id: number; h: string; p: string; u: string; fol: number | null; st: number; int?: number | null };
 
-export function Lolipop({ a, mx, P }: { a: A[]; mx: number; P: string[] }) {
+export function Lolipop({ a, mx, P, garis }: { a: A[]; mx: number; P: string[]; garis?: number }) {
   return (
-    <>
-      {a.map((r) => (
-        <Link key={r.id} className="lp" href={`/official/profil/${r.id}`} style={{ "--x": warna(P, r.p) } as Gaya}
+    <div className="lps">
+      {a.map((r, i) => (
+        <Link key={r.id} className="lp" href={`/official/profil/${r.id}`} style={{ "--x": warna(P, r.p) } as Gaya} data-garis={garis && i === garis ? "" : undefined}
           data-tip={`${r.p}, ${r.u}: ${nf(r.fol ?? 0)} pengikut, ${STATUS[r.st].toLowerCase()}`}>
-          <span>{r.h}<small>{r.p}</small></span>
+          <span>
+            <q>{i + 1}</q>
+            <span>{r.h}<small>{r.p} · {r.u}{r.st ? <s data-st={r.st}>{STATUS[r.st]}</s> : null}</small></span>
+          </span>
           <i><u style={{ width: `${((r.fol ?? 0) / mx) * 100}%` }} /></i>
           <em>{nf(r.fol ?? 0)}</em>
         </Link>
       ))}
-    </>
+    </div>
   );
 }
 

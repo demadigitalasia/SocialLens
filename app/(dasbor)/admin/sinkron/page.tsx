@@ -8,6 +8,7 @@ import { sinkron } from "@/lib/db/skema";
 import { sumberAktif } from "@/lib/sinkron/jalankan";
 import { emailAkunLayanan } from "@/lib/sinkron/sumber";
 import { FormSumber, PanelRefresh } from "./panel";
+import { Kosong } from "@/components/kosong";
 
 export const metadata = { title: "Refresh data | SocialLens" };
 const waktu = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
@@ -24,7 +25,7 @@ export default async function Sinkron() {
       <Kepala judul="Refresh data" sub="Cocokkan daftar akun dengan Google Sheets. Metrik, klasifikasi, dan keputusan tidak tersentuh." />
       <div className="g">
         <Kartu judul="Perubahan di Google Sheets" catatan="Tidak ada yang berubah sebelum Admin klik Terapkan.">
-          {sumber ? <PanelRefresh admin={u.peran === "admin"} ai={ai} /> : <p className="mk">Belum ada sumber. Admin perlu menyimpan tautan Google Sheets dulu.</p>}
+          {sumber ? <PanelRefresh admin={u.peran === "admin"} ai={ai} /> : <Kosong judul="Belum ada sumber" kecil>Admin perlu menyimpan tautan Google Sheets dulu.</Kosong>}
         </Kartu>
         {u.peran === "admin" ? (
           <Kartu judul="Sumber data">

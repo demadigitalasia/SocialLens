@@ -16,9 +16,9 @@ export function Kerangka({ menu, awal, segar, pengguna, dataPer, children }: Pro
   const sesuaikan = (s: StatusNav): StatusNav => {
     const m = menu.find((x) => cocok(x, path));
     const k = m?.grup ? kunciGrup(m.grup) : "";
-    const subPerlu = !!(m?.sub && p);
-    if (!(k && s.tutup.includes(k)) && !(subPerlu && !s.subBuka)) return s;
-    return { ...s, tutup: s.tutup.filter((x) => x !== k), subBuka: s.subBuka || subPerlu };
+    const ks = m?.sub && p ? kunciGrup(m.href) : "";
+    if (!(k && s.tutup.includes(k)) && !(ks && !s.subBuka.includes(ks))) return s;
+    return { ...s, tutup: s.tutup.filter((x) => x !== k), subBuka: ks && !s.subBuka.includes(ks) ? [...s.subBuka, ks] : s.subBuka };
   };
   const [st, setSt] = useState(() => sesuaikan(awal));
   const [laci, setLaci] = useState(false);
@@ -59,7 +59,7 @@ export function Kerangka({ menu, awal, segar, pengguna, dataPer, children }: Pro
         pengguna={pengguna}
         onRingkas={() => setSt((s) => ({ ...s, ringkas: !s.ringkas }))}
         onGrup={(k) => setSt((s) => ({ ...s, tutup: s.tutup.includes(k) ? s.tutup.filter((x) => x !== k) : [...s.tutup, k] }))}
-        onSub={() => setSt((s) => ({ ...s, subBuka: !s.subBuka }))}
+        onSub={(k) => setSt((s) => ({ ...s, subBuka: s.subBuka.includes(k) ? s.subBuka.filter((x) => x !== k) : [...s.subBuka, k] }))}
         onTutupLaci={() => setLaci(false)}
       />
       {laci ? <button type="button" className="kr-tirai" aria-label="Tutup menu" tabIndex={-1} onClick={() => setLaci(false)} /> : null}
